@@ -1,0 +1,91 @@
+body {
+  background-color: peachpuff;
+  font-family:
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  overflow-x: hidden;
+}
+
+body::after {
+  --opacity: 0.25;
+  inset: 0;
+  position: fixed;
+  content: "";
+  z-index: -2;
+  background: linear-gradient(
+    to bottom right,
+    hsl(0, 50%, 50%, var(--opacity)),
+    hsl(45, 50%, 50%, var(--opacity)),
+    hsl(90, 50%, 50%, var(--opacity)),
+    hsl(135, 50%, 50%, var(--opacity)),
+    hsl(180, 50%, 50%, var(--opacity)),
+    hsl(225, 50%, 50%, var(--opacity)),
+    hsl(270, 50%, 50%, var(--opacity)),
+    hsl(315, 50%, 50%, var(--opacity)),
+    hsl(360, 50%, 50%, var(--opacity))
+  );
+}
+
+h1 {
+  font-size: 100px;
+  margin: 15px;
+  transition: 0.1s all;
+}
+
+.repo-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 20px;
+  border: 5px solid black;
+  padding: 10px;
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+}
+
+.repo-wrapper {
+  margin: 10px;
+}
+
+.repo-main::after {
+  inset: 0;
+  position: absolute;
+  content: "";
+  z-index: -1;
+  background-color: color-mix(in srgb, peachpuff 75%, transparent);
+}
+
+.left-flex {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.center-flex {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+#repositories {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+}
+
+.url-div {
+  display: flex;
+  gap: 20px;
+}

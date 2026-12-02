@@ -2,10 +2,11 @@
 <html>
   <head>
     <title>Git-Huber123's Portfolio</title>
+    <link rel="stylesheet" href="style.css" />
   </head>
-  <body>
+  <body class="center-flex">
     <div id="header">
-      <h1>Welcome to my portfolio!</h1>
+      <div id="title-div"><h1 id="title">Welcome to my portfolio!</h1></div>
     </div>
     <div id="repositories"></div>
 
@@ -19,7 +20,7 @@
         "Rainbow-lightsaber":
           "As the name suggests, code for a rainbow lightsaber. I wrote some of the deeper C++ syntax with ChatGPT, but probably my first really impressive thing that I was proud of!",
         hangman: "A hangman bot, pretty cool thing. Made this when I was 10, probably used a lil bit of AI.",
-        "Tic-Tac-Toe-Bot": "Really simple but also really powerful bot that always wins or ties at hangman (I think...)",
+        "Tic-Tac-Toe-Bot": "Really simple but also really powerful bot that always wins or ties at tic tac toe (I think...)",
       };
       // this function was partially written by AI - specifically, the fetch line and the await bits were AI, the actual handling of the response was all me
       // keep in mind, it was originally a lot more bloated, I trimmed down most of it
@@ -49,7 +50,7 @@
               created: repo.created_at,
               mainLang: repo.language,
               url: repo.html_url,
-              description: myDescriptions[repo.name] || repo.description,
+              description: myDescriptions[repo.name] || repo.description || "No description provided",
               page: repo.has_pages ? `https://${USR}.github.io/${repo.name}/` : "",
             };
 
@@ -88,11 +89,15 @@
       async function init() {
         const repos = await loadRepos();
         renderRepos(repos);
+        applyPerspectiveTransformOnBody();
       }
+
+      const timeoutsForPerspective = {};
 
       function renderRepos(repos) {
         const div = get("repositories");
         for (const r of repos) {
+          const wrapper = make("div");
           const d = make("div");
           const title = make("h2");
           const urlDiv = make("div");
@@ -114,18 +119,116 @@
           description.textContent = r.description;
           created.textContent = "Created on: " + convertISOToNormal(r.created);
           updated.textContent = "Last updated at: " + convertISOToNormal(r.lastModified);
-          lang.textContent = "Main language: " + r.mainLang;
+          lang.textContent = "Main language: " + (r.mainLang ? r.mainLang : "Unspecified");
 
           urlDiv.append(url, purl);
           dateDiv.append(created, updated);
           info.append(description, dateDiv, lang);
           d.append(title, urlDiv, info);
 
-          div.append(d);
+          d.classList.add("repo-main");
+
+          dateDiv.classList.add("left-flex");
+          info.classList.add("left-flex", "fullWidth");
+
+          urlDiv.classList.add("url-div");
+
+          wrapper.append(d);
+          div.append(wrapper);
+
+          wrapper.classList.add("repo-wrapper");
+
+          const transitionOff = 200;
+          const transitionOn = 100;
+
+          wrapper.addEventListener("mousemove", (e) => {
+            // transform: perspective(800px) rotateY(45deg);
+            const xn = e.x - d.offsetLeft;
+            const yn = e.y - d.offsetTop;
+
+            const x = xn / d.offsetWidth;
+            const y = yn / d.offsetHeight;
+
+            const max = 5;
+            const min = -5;
+            const range = max - min;
+
+            const xDeg = (min + range * x) * 1;
+            const yDeg = (min + range * y) * -1;
+
+            //clearTimeout(timeoutsForPerspective[r.name]);
+
+            if (d.style.transform === "") {
+              d.style.transition = transitionOn / 1000 + "s all";
+              setTimeout(() => {
+                d.style.transition = "";
+              }, transitionOn * 1.05);
+              d.offsetWidth;
+            }
+
+            d.style.transform = `perspective(800px) rotateY(${xDeg + "deg"}) rotateX(${yDeg + "deg"})`;
+          });
+          wrapper.addEventListener("mouseleave", () => {
+            function shrinkPerspective(name, x = null, y = null, originalX = null, originalY = null) {
+              if (x === null || y === null) {
+                [x, y] = d.style.transform.replace("perspective(800px) rotateY(", "").replace(") rotateX(", " ").replace("deg)", "").replace("deg", "").split(" ").map(Number);
+                originalX = x;
+                originalY = y;
+              }
+              console.log("shrank");
+              const fivepercentx = 0.05 * originalX;
+              const fivepercenty = 0.5 * originalY;
+              x -= fivepercentx;
+              y -= fivepercenty;
+              d.style.transform = `perspective(800px) rotateY(${x + "deg"}) rotateX(${y + "deg"})`;
+              if (Math.abs(x) < 0.01 || Math.sign(x) !== Math.sign(originalX)) x = 0;
+              if (Math.abs(y) < 0.01 || Math.sign(y) !== Math.sign(originalY)) y = 0;
+              if (x !== 0 || y !== 0)
+                timeoutsForPerspective[name] = setTimeout(() => {
+                  shrinkPerspective(name, x, y, originalX, originalY);
+                }, 10);
+            }
+            setTimeout(() => {
+              //shrinkPerspective(r.name);
+            }, 10);
+
+            d.style.transition = transitionOff / 1000 + "s all";
+            d.offsetWidth;
+            d.style.transform = "";
+            setTimeout(() => {
+              d.style.transition = "";
+            }, transitionOff * 1.05);
+          });
         }
       }
 
       init();
+
+      function applyPerspectiveTransformOnBody() {
+        const d = get("title");
+        get("title-div").addEventListener("mousemove", (e) => {
+          console.log("h");
+          // transform: perspective(800px) rotateY(45deg);
+          const xn = e.x - d.offsetLeft;
+          const yn = e.y - d.offsetTop;
+
+          const x = xn / d.offsetWidth;
+          const y = yn / d.offsetHeight;
+
+          const max = 5;
+          const min = -5;
+          const range = max - min;
+
+          const xDeg = (min + range * x) * 1;
+          const yDeg = (min + range * y) * -1;
+
+          console.log(xDeg, yDeg, x, y);
+          d.style.transform = `perspective(800px) rotateY(${xDeg + "deg"}) rotateX(${yDeg + "deg"})`;
+        });
+        d.addEventListener("mouseleave", () => {
+          d.style.transform = "";
+        });
+      }
     </script>
   </body>
 </html>
