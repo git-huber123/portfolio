@@ -12,15 +12,22 @@
 
     <script>
       const myDescriptions = {
-        "2d-game": "A 2D game that has suprisingly cool looking tiles, smooth motion, 3 types of enemies, level progression, a shop, and more!",
-        "crossroads-grant-calculator": "A calculator I made for a Hack Club YSWS called Crossroads, which lets you plan your hours and track them too!",
-        portfolio: "That's this project! It's a portfolio for you to see all of my cool things!",
-        "text-based-rpg": "An RPG that's actually canvas-based, but rendered using text symbols and some lines. You explore, upgrade, and repeat!",
-        "Hack-Pack-Label-Maker-Quick-Letter-Selection": "One of my first pieces of code that I put on GitHub and that I was really proud of, a mod for a hackpack label maker!",
+        "2d-game":
+          "A 2D game that has suprisingly cool looking tiles, smooth motion, 3 types of enemies, level progression, a shop, and more!",
+        "crossroads-grant-calculator":
+          "A calculator I made for a Hack Club YSWS called Crossroads, which lets you plan your hours and track them too!",
+        portfolio:
+          "That's this project! It's a portfolio for you to see all of my cool things!",
+        "text-based-rpg":
+          "An RPG that's actually canvas-based, but rendered using text symbols and some lines. You explore, upgrade, and repeat!",
+        "Hack-Pack-Label-Maker-Quick-Letter-Selection":
+          "One of my first pieces of code that I put on GitHub and that I was really proud of, a mod for a hackpack label maker!",
         "Rainbow-lightsaber":
           "As the name suggests, code for a rainbow lightsaber. I wrote some of the deeper C++ syntax with ChatGPT, but probably my first really impressive thing that I was proud of!",
-        hangman: "A hangman bot, pretty cool thing. Made this when I was 10, probably used a lil bit of AI.",
-        "Tic-Tac-Toe-Bot": "Really simple but also really powerful bot that always wins or ties at tic tac toe (I think...)",
+        hangman:
+          "A hangman bot, pretty cool thing. Made this when I was 10, probably used a lil bit of AI.",
+        "Tic-Tac-Toe-Bot":
+          "Really simple but also really powerful bot that always wins or ties at tic tac toe (I think...)",
       };
       // this function was partially written by AI - specifically, the fetch line and the await bits were AI, the actual handling of the response was all me
       // keep in mind, it was originally a lot more bloated, I trimmed down most of it
@@ -30,10 +37,13 @@
       async function loadRepos() {
         try {
           // Fetches up to 100 public repos, sorted by most recently updated
-          const response = await fetch(`https://api.github.com/users/${USR}/repos?sort=updated&per_page=100`);
+          const response = await fetch(
+            `https://api.github.com/users/${USR}/repos?sort=updated&per_page=100`,
+          );
 
           if (!response.ok) {
             throw new Error(`GitHub API error: ${response.status}`);
+            alert("ERROR, github api failed!!");
           }
 
           const repos = await response.json();
@@ -50,14 +60,21 @@
               created: repo.created_at,
               mainLang: repo.language,
               url: repo.html_url,
-              description: myDescriptions[repo.name] || repo.description || "No description provided",
-              page: repo.has_pages ? `https://${USR}.github.io/${repo.name}/` : "",
+              description:
+                myDescriptions[repo.name] ||
+                repo.description ||
+                "No description provided",
+              page: repo.has_pages
+                ? `https://${USR}.github.io/${repo.name}/`
+                : "",
             };
 
             returnObj.push(obj);
           });
           return returnObj;
         } catch (error) {
+          alert("ERROR, github api failed!!");
+
           console.error("Failed to load repos:", error);
           return [];
         }
@@ -114,12 +131,16 @@
           title.textContent = r.name;
           url.textContent = "Repo link";
           url.href = r.url;
-          purl.textContent = r.page ? "GitHub Page link" : "No GitHub Page found";
+          purl.textContent = r.page
+            ? "GitHub Page link"
+            : "No GitHub Page found";
           purl.href = r.page;
           description.textContent = r.description;
           created.textContent = "Created on: " + convertISOToNormal(r.created);
-          updated.textContent = "Last updated at: " + convertISOToNormal(r.lastModified);
-          lang.textContent = "Main language: " + (r.mainLang ? r.mainLang : "Unspecified");
+          updated.textContent =
+            "Last updated at: " + convertISOToNormal(r.lastModified);
+          lang.textContent =
+            "Main language: " + (r.mainLang ? r.mainLang : "Unspecified");
 
           urlDiv.append(url, purl);
           dateDiv.append(created, updated);
@@ -169,9 +190,21 @@
             d.style.transform = `perspective(800px) rotateY(${xDeg + "deg"}) rotateX(${yDeg + "deg"})`;
           });
           wrapper.addEventListener("mouseleave", () => {
-            function shrinkPerspective(name, x = null, y = null, originalX = null, originalY = null) {
+            function shrinkPerspective(
+              name,
+              x = null,
+              y = null,
+              originalX = null,
+              originalY = null,
+            ) {
               if (x === null || y === null) {
-                [x, y] = d.style.transform.replace("perspective(800px) rotateY(", "").replace(") rotateX(", " ").replace("deg)", "").replace("deg", "").split(" ").map(Number);
+                [x, y] = d.style.transform
+                  .replace("perspective(800px) rotateY(", "")
+                  .replace(") rotateX(", " ")
+                  .replace("deg)", "")
+                  .replace("deg", "")
+                  .split(" ")
+                  .map(Number);
                 originalX = x;
                 originalY = y;
               }
@@ -181,8 +214,10 @@
               x -= fivepercentx;
               y -= fivepercenty;
               d.style.transform = `perspective(800px) rotateY(${x + "deg"}) rotateX(${y + "deg"})`;
-              if (Math.abs(x) < 0.01 || Math.sign(x) !== Math.sign(originalX)) x = 0;
-              if (Math.abs(y) < 0.01 || Math.sign(y) !== Math.sign(originalY)) y = 0;
+              if (Math.abs(x) < 0.01 || Math.sign(x) !== Math.sign(originalX))
+                x = 0;
+              if (Math.abs(y) < 0.01 || Math.sign(y) !== Math.sign(originalY))
+                y = 0;
               if (x !== 0 || y !== 0)
                 timeoutsForPerspective[name] = setTimeout(() => {
                   shrinkPerspective(name, x, y, originalX, originalY);
