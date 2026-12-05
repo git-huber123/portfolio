@@ -4,10 +4,12 @@
     <title>Git-Huber123's Portfolio</title>
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body class="center-flex">
+  <body id="body" class="center-flex">
     <div id="header">
       <div id="title-div"><h1 id="title">Welcome to my portfolio!</h1></div>
     </div>
+    <canvas id="me"> </canvas>
+
     <div id="repositories"></div>
 
     <script>
@@ -164,11 +166,9 @@
 
           wrapper.addEventListener("mousemove", (e) => {
             // transform: perspective(800px) rotateY(45deg);
-            const xn = e.x - d.offsetLeft;
-            const yn = e.y - d.offsetTop;
-
-            const x = xn / d.offsetWidth;
-            const y = yn / d.offsetHeight;
+            const rect = wrapper.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width;
+            const y = (e.clientY - rect.top) / rect.height;
 
             const max = 5;
             const min = -5;
@@ -237,6 +237,44 @@
         }
       }
 
+      const me = get("me");
+
+      get("body").addEventListener("mousemove", (e) => {
+        // transform: perspective(800px) rotateY(45deg);
+        console.log("h");
+
+        const x = e.clientX / window.innerWidth;
+
+        // next 3 lines written by ai
+        const meRect = me.getBoundingClientRect();
+        const meCenterY = meRect.top + meRect.height / 2;
+        const y = Math.max(
+          0,
+          Math.min(1, 0.5 + (e.clientY - meCenterY) / window.innerHeight),
+        );
+
+        const max = 50;
+        const min = -50;
+        const range = max - min;
+
+        const xDeg = (min + range * x) * 1;
+        const yDeg = (min + range * y) * -1;
+
+        //clearTimeout(timeoutsForPerspective[r.name]);
+
+        const transitionOn = 100;
+
+        if (me.style.transform === "") {
+          me.style.transition = transitionOn / 1000 + "s all";
+          setTimeout(() => {
+            me.style.transition = "";
+          }, transitionOn * 1.05);
+          me.offsetWidth;
+        }
+
+        me.style.transform = `perspective(800px) rotateY(${xDeg + "deg"}) rotateX(${yDeg + "deg"})`;
+      });
+
       init();
 
       function applyPerspectiveTransformOnBody() {
@@ -264,6 +302,113 @@
           d.style.transform = "";
         });
       }
+
+      const canvas = get("me");
+      const ctx = canvas.getContext("2d");
+
+      function circle(x, y, radiusX, radiusY, color) {
+        // actually wrote this myself from memory, except for the ellipse params, since idk that
+        ctx.beginPath();
+        ctx.fillStyle = color;
+        ctx.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2);
+        ctx.strokeWidth = 0;
+        ctx.fill();
+      }
+
+      const w = canvas.width;
+      const h = canvas.height;
+
+      let canvasColor = { r: 0, g: 0, b: 0 };
+
+      let targetColor = { r: 0, g: 0, b: 0 };
+
+      let startColor = { r: 0, g: 0, b: 0 };
+
+      function drawCanvas(
+        main = rgb(canvasColor.r, canvasColor.g, canvasColor.b),
+      ) {
+        if (!main) main = canvasColor;
+        console.log(main);
+        // draw face
+        circle(w / 2, h / 2, w / 2, h / 2, main);
+
+        // draw eyes
+        circle(w / 4, h / 3, w / 8, h / 8, "white");
+        circle((w * 3) / 4, h / 3, w / 8, h / 8, "white");
+
+        // draw the thingy under eyes to make them look non creepy
+        circle(w / 4, (h * 23) / 44, w / 8, h / 8, main);
+        circle((w * 3) / 4, (h * 23) / 44, w / 8, h / 8, main);
+      }
+
+      canvas.addEventListener("click", () => {
+        const responses = [
+          "Hi! My name is Portfolio Avatar! It's a very unique name, don't you think?",
+          "This is a portfolio for a very cool guy, with lots of accomplishments.",
+          "Don't you like the cool turny stuff? It's called 'perspective'.",
+          "I honestly don't know what else to say.",
+          "The guy who we're talking about started coding waay back when he was a youngster.",
+          "Did you know the guy also dabbled in 3D printing and hardware? Not much, but some!",
+        ];
+        alert(responses[Math.floor(Math.random() * responses.length)]);
+      });
+
+      drawCanvas();
+
+      function transitionWrapper() {
+        const res = transitionTo(startColor, canvasColor, targetColor);
+        canvasColor = res;
+        drawCanvas(rgb(canvasColor.r, canvasColor.g, canvasColor.b));
+        if (res.callAgain) requestAnimationFrame(transitionWrapper);
+      }
+
+      function transitionTo(s = { r, g, b }, c = { r, g, b }, e = { r, g, b }) {
+        function cap(min, val, max) {
+          if (min > max) {
+            [min, max] = [max, min];
+          }
+          return Math.max(min, Math.min(max, val));
+        }
+        const steps = 25;
+        const mr = (e.r - s.r) / steps;
+        const mg = (e.g - s.g) / steps;
+        const mb = (e.b - s.b) / steps;
+        c.r += mr;
+        c.g += mg;
+        c.b += mb;
+
+        c.r = Math.round(cap(s.r, c.r, e.r));
+        c.g = Math.round(cap(s.g, c.g, e.g));
+        c.b = Math.round(cap(s.b, c.b, e.b));
+
+        return {
+          r: c.r,
+          g: c.g,
+          b: c.b,
+          callAgain: c.r !== e.r || c.g !== e.g || c.b !== e.b,
+        };
+      }
+
+      function rgb(r, g, b) {
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      canvas.addEventListener("mouseenter", () => {
+        canvas.style.scale = "1.1";
+        const tr = Math.floor(Math.random() * 255);
+        const tg = Math.floor(Math.random() * 255);
+        const tb = Math.floor(Math.random() * 255);
+        targetColor = { r: tr, g: tg, b: tb };
+        startColor = structuredClone(canvasColor);
+        transitionWrapper(startColor, targetColor);
+      });
+
+      canvas.addEventListener("mouseleave", () => {
+        canvas.style.scale = "1";
+        startColor = structuredClone(canvasColor);
+        targetColor = { r: 0, g: 0, b: 0 };
+        transitionWrapper();
+      });
     </script>
   </body>
 </html>
